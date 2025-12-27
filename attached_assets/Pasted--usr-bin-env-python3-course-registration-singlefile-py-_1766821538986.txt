@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""
+course_registration_singlefile.py
+Single-file Tkinter app with Login/Signup + Course Registration + Timetable.
+Creates students.csv and registrations.csv in the current working directory.
+"""
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+import csv, os
+from datetime import datetime
+
+# ---------------- Config ----------------
+STUDENTS_FILE = "students.csv"
+REG_FILE = "registrations.csv"
+MAX_CREDITS = 18
+
+# ---------------- Sample Courses ----------------
+courses = [
+    {'code': 'CS101', 'title': 'Intro to CS', 'dept': 'CS', 'credits': 3, 'days': 'Mon,Wed',    'time_start': '09:00', 'time_end': '10:15', 'seats_total': 40, 'seats_taken': 0, 'prereq': ''},
+    {'code': 'CS102', 'title': 'Data Structures', 'dept': 'CS', 'credits': 3, 'days': 'Tue,Thu', 'time_start': '10:30', 'time_end': '11:45', 'seats_total': 30, 'seats_taken': 0, 'prereq': 'CS101'},
+    {'code': 'MATH201','title': 'Calculus I',     'dept': 'Math','credits': 4, 'days': 'Mon,Wed,Fri','time_start': '11:00', 'time_end': '11:50', 'seats_total': 50, 'seats_taken': 0, 'prereq': ''},
+    {'code': 'PHYS150','title': 'Physics I',      'dept': 'Physics','credits': 4,'days': 'Tue,Thu', 'time_start': '09:00', 'time_end': '10:15', 'seats_total': 35, 'seats_taken': 0, 'prereq': ''},
+    {'code': 'HIST210','title': 'Modern History',  'dept': 'History','credits': 3,'days': 'Mon',       'time_start': '13:00', 'time_end': '15:30', 'seats_total': 25, 'seats_taken': 0, 'prereq': ''},
+    {'code': 'CS303', 'title': 'Algorithms',      'dept': 'CS', 'credits': 3, 'days': 'Tue,Thu',    'time_start': '12:00', 'time_end': '13:15', 'seats_total': 25, 'seats_taken': 0, 'prereq': 'CS102'},
+    {'code': 'CHEM101','title': 'General Chemistry','dept':'Chemistry','credits':4,'days':'Mon,Wed','time_start':'14:00','time_end':'15:15','seats_total':30,'seats_taken':0,'prereq':''},
+]
+
+# ---------------- File utilities ----------------
+def ensure_files():
+    if not os.path.exists(STUDENTS_FILE):
+        with open(STUDENTS_FILE, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["student_id","username","full_name","password"])
+    if not os.path.exists(REG_FILE):
+        with open(REG_FILE, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["student_id","course_code","timestamp"])
+
+def load_students():
+    students = {}
+    if not os.path.exists(STUDENTS_FILE):
+        return students
+    with open(STUDENTS_FILE, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            if r.get('student_id'):
+                students[r['student_id']] = r
+    return students
+
+def save_student(student_id, username, full_name, password):
+    with open(STUDENTS_FILE, "a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow([student_id, username, full_name, password])
+
+def load_registrations():
+    regs = []
+    if not os.path.exists(REG_FILE):
+        return regs
+    with open(REG_FILE, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            if r.get('student_id') and r.get('course_code'):
+                regs.append((r['student_id'], r['course_code']))
+    return regs
+
+def append_registration(student_id, course_code):
+    with open(REG_FILE, "a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow([student_id, course_code, datetime.utcnow().isoformat()])
+
+def remove_registration(student_id, course_code):
+    rows = []
+    if not os.path.exists(REG_FILE):
+        return
+    with open(REG_FILE, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            if r['student_id'] == student_id and r['course_code'] == course_code:
+                continue
+            rows.append(r)
+    with open(REG_FILE, "w", newline="", encoding="utf-8") as f:
+        if rows:
+            writer = csv.DictWriter(f, fieldnames=["student_id","course_code","timestamp"])
+            writer.writeheader()
+            writer.writerows(rows)
+        else:
+            writer = csv.writer(f)
+            writer.writerow(["student_id","course_code","timestamp"])
+
+# ---------------- Helpers ----------------
+def time_to_minutes(t):
+    h, m = map(int, t.split(":"))
+    return h*60 + m
+
+def times_overlap(c1, c2):
+    days1 = set(d.strip() for d in c1['days'].split(','))
+    days2 = set(d.strip() for d in c2['days'].split(','))
+    if days1.isdisjoint(days2):
+        return False
+    start1, end1 = time_to_minutes(c1['time_start']), time_to_minutes(c1['time_end'])
+    start2, end2 = time_to_minutes(c2['time_start']), time_to_minutes(c2['time_end'])
+    return max(start1, start2) < min(end1, end2)
+
+# ---------------- Tooltip ----------------
+class ToolTip:
+    def _init_(self, widget):
+        self.widget = widget
+        self.tipwindow = None
+        self.text = ""
+    def showtip(self, event=None):
+        if self.tipwindow or not self.text:
+            return
+        x = self.widget.winfo_pointerx() + 20
+        y = self.widget.winfo_pointery() + 10
+        self.tipwindow = tw = tk.Toplevel(self.widget)
+        tw.wm_overrideredirect(True)
+        tw.wm_geometry(f"+{x}+{y}")
+        label = tk.Label(tw, text=self.text, justify=tk.LEFT,
+                         background="#ffffe0", relief=tk.SOLID,
+                         borderwidth=1, font=("Helvetica",10))
+        label.pack(ipadx=5, ipady=2)
+    def hidetip(self, event=None):
+        if self.tipwindow:
+            self.tipwindow.destroy()
+            self.tipwindow = None
+
+# ---------------- Application ----------------
+class CourseRegistrationApp:
+    def _init_(self, root):
+        self.root = root
+        self.root.title("University Course Registration")
+        self.root.geometry("1100x700")
+        self.root.configure(bg="#f2f6fb")
+
+        ensure_files()
+        self.students = load_students()
+        self.registrations = load_registrations()
+        self.current_user = None
+        self.my_courses = []
+
+        self.apply_saved_registrations_to_courses()
+        self.build_login_ui()
+
+    def apply_saved_registrations_to_courses(self):
+        for c in courses:
+            c['seats_taken'] = 0
+        for sid, code in self.registrations:
+            course = next((x for x in courses if x['code'] == code), None)
+            if course:
+                course['seats_taken'] = course.get('seats_taken', 0) + 1
+
+    def clear_root(self):
+        for w in self.root.winfo_children():
+            w.destroy()
+
+    # ---------- Auth UI ----------
+    def build_login_ui(self):
+        self.clear_root()
+        header = tk.Label(self.root, text="University Portal", font=("Helvetica", 20, "bold"), bg="#f2f6fb")
+        header.pack(pady=16)
+
+        card = tk.Frame(self.root, bg="white", bd=1, relief=tk.SOLID)
+        card.place(relx=0.5, rely=0.5, anchor="c", width=820, height=420)
+
+        left = tk.Frame(card, bg="#f7fbff")
+        right = tk.Frame(card, bg="#f7fbff")
+        left.place(x=20, y=20, width=380, height=380)
+        right.place(x=420, y=20, width=380, height=380)
+
+        # Login panel
+        tk.Label(left, text="Login", font=("Helvetica", 14, "bold"), bg="#f7fbff").pack(pady=8)
+        tk.Label(left, text="Username", bg="#f7fbff").pack(anchor="w", padx=12)
+        self.login_user = tk.Entry(left); self.login_user.pack(fill="x", padx=12, pady=4)
+        tk.Label(left, text="Password", bg="#f7fbff").pack(anchor="w", padx=12)
+        self.login_pass = tk.Entry(left, show="*"); self.login_pass.pack(fill="x", padx=12, pady=4)
+        tk.Button(left, text="Login", bg="#2e86de", fg="white", command=self.handle_login).pack(pady=12, padx=12, fill="x")
+        tk.Button(left, text="Demo: create demo account", command=self.create_demo).pack(padx=12)
+
+        # Signup panel
+        tk.Label(right, text="Create Account", font=("Helvetica", 14, "bold"), bg="#f7fbff").pack(pady=8)
+        tk.Label(right, text="Full name", bg="#f7fbff").pack(anchor="w", padx=12)
+        self.signup_name = tk.Entry(right); self.signup_name.pack(fill="x", padx=12, pady=4)
+        tk.Label(right, text="Username", bg="#f7fbff").pack(anchor="w", padx=12)
+        self.signup_user = tk.Entry(right); self.signup_user.pack(fill="x", padx=12, pady=4)
+        tk.Label(right, text="Password", bg="#f7fbff").pack(anchor="w", padx=12)
+        self.signup_pass = tk.Entry(right, show="*"); self.signup_pass.pack(fill="x", padx=12, pady=4)
+        tk.Button(right, text="Sign Up", bg="#27ae60", fg="white", command=self.handle_signup).pack(pady=12, padx=12, fill="x")
+
+        tk.Label(card, text="Note: This demo stores passwords as plaintext in CSV. Do not use real passwords.", bg="white", fg="gray").place(x=20, y=380)
+
+    def create_demo(self):
+        # create a demo account if none exists and fill login boxes
+        if not self.students:
+            sid = f"S{int(datetime.utcnow().timestamp())%1000000:06d}"
+            save_student(sid, "demo", "Demo Student", "demo")
+            self.students = load_students()
+            messagebox.showinfo("Demo Created", "Demo account created: username 'demo', password 'demo'")
+        self.login_user.delete(0, tk.END); self.login_user.insert(0, "demo")
+        self.login_pass.delete(0, tk.END); self.login_pass.insert(0, "demo")
+
+    def handle_signup(self):
+        full = self.signup_name.get().strip()
+        user = self.signup_user.get().strip()
+        pwd = self.signup_pass.get().strip()
+        if not full or not user or not pwd:
+            messagebox.showwarning("Missing", "Please fill all signup fields.")
+            return
+        if any(s['username'] == user for s in self.students.values()):
+            messagebox.showerror("Taken", "Username already exists.")
+            return
+        sid = f"S{int(datetime.utcnow().timestamp())%1000000:06d}"
+        save_student(sid, user, full, pwd)
+        self.students = load_students()
+        messagebox.showinfo("Created", f"Account created. Student ID: {sid}\nNow login with your credentials.")
+        self.signup_name.delete(0, tk.END); self.signup_user.delete(0, tk.END); self.signup_pass.delete(0, tk.END)
+
+    def handle_login(self):
+        user = self.login_user.get().strip()
+        pwd = self.login_pass.get().strip()
+        if not user or not pwd:
+            messagebox.showwarning("Missing", "Enter username and password.")
+            return
+        found = None
+        for sid, s in self.students.items():
+            if s['username'] == user and s['password'] == pwd:
+                found = s; break
+        if not found:
+            messagebox.showerror("Failed", "Wrong username or password.")
+            return
+        self.current_user = found
+        messagebox.showinfo("Welcome", f"Welcome, {found['full_name']}")
+        self.open_dashboard()
+
+    # ---------------- Dashboard ----------------
+    def open_dashboard(self):
+        self.clear_root()
+        self.registrations = load_registrations()
+        self.apply_saved_registrations_to_courses()
+
+        # top bar
+        top = tk.Frame(self.root, bg="#1b263b", height=60)
+        top.pack(fill="x")
+        tk.Label(top, text=f"Logged in: {self.current_user['full_name']} ({self.current_user['student_id']})",
+                 bg="#1b263b", fg="white", font=("Helvetica",12)).pack(side="left", padx=12, pady=12)
+        tk.Button(top, text="My Profile", command=self.show_profile).pack(side="right", padx=8, pady=12)
+        tk.Button(top, text="Logout", bg="#c0392b", fg="white", command=self.logout).pack(side="right", padx=8, pady=12)
+
+        # Courses Offered (left)
+        cf = tk.Frame(self.root, bg="#eef6ff", bd=1, relief=tk.RIDGE)
+        cf.place(x=20, y=80, width=700, height=380)
+        tk.Label(cf, text="Courses Offered", font=("Helvetica",16,"bold"), bg="#eef6ff").pack(pady=8)
+        self.tree = ttk.Treeview(cf, columns=("Code","Title","Credits","Days","Time","Seats","Prereq"), show="headings")
+        for col in ("Code","Title","Credits","Days","Time","Seats","Prereq"):
+            self.tree.heading(col, text=col)
+            self.tree.column(col, width=90 if col!="Title" else 260)
+        self.tree.pack(fill="both", expand=True, padx=8, pady=4)
+
+        btns = tk.Frame(cf, bg="#eef6ff"); btns.pack(fill="x", padx=8, pady=4)
+        tk.Button(btns, text="Register Selected", bg="#2ecc71", fg="white", command=self.register_selected).pack(side="left", padx=6)
+        tk.Button(btns, text="Details", bg="#3498db", fg="white", command=self.course_details).pack(side="left")
+
+        # My Registration (right)
+        rf = tk.Frame(self.root, bg="#fff6f0", bd=1, relief=tk.RIDGE)
+        rf.place(x=740, y=80, width=330, height=380)
+        tk.Label(rf, text="My Registration", font=("Helvetica",16,"bold"), bg="#fff6f0").pack(pady=8)
+        self.listbox = tk.Listbox(rf, font=("Helvetica",11))
+        self.listbox.pack(fill="both", expand=True, padx=8, pady=4)
+        tk.Button(rf, text="Drop Selected", bg="#e74c3c", fg="white", command=self.drop_selected).pack(pady=6)
+        self.credit_lbl = tk.Label(rf, text=f"Total Credits: 0/{MAX_CREDITS}", bg="#fff6f0", font=("Helvetica",11,"bold"))
+        self.credit_lbl.pack(pady=4)
+
+        # Timetable (bottom)
+        tt = tk.Frame(self.root, bg="white", bd=1, relief=tk.RIDGE)
+        tt.place(x=20, y=480, width=1050, height=200)
+        tk.Label(tt, text="Weekly Timetable", font=("Helvetica",16,"bold"), bg="white").pack(pady=8)
+        self.canvas = tk.Canvas(tt, bg="white")
+        self.canvas.pack(fill="both", expand=True, padx=8, pady=4)
+
+        self.days = ["Mon","Tue","Wed","Thu","Fri"]
+        self.hours = [f"{h}:00" for h in range(8,19)]
+        self.cell_w = 190; self.cell_h = 22
+
+        self.draw_grid()
+        self.load_courses_into_tree()
+        self.refresh_my_registration()
+        self.update_timetable()
+
+    def draw_grid(self):
+        self.canvas.delete("all")
+        for i, day in enumerate(self.days):
+            self.canvas.create_text(60 + i*self.cell_w, 8, anchor="nw", text=day, font=("Helvetica",10,"bold"))
+        for j, hour in enumerate(self.hours):
+            self.canvas.create_text(8, 35 + j*self.cell_h, anchor="nw", text=hour, font=("Helvetica",9))
+        for i in range(len(self.days)):
+            for j in range(len(self.hours)):
+                self.canvas.create_rectangle(60 + i*self.cell_w, 30 + j*self.cell_h,
+                                             60 + (i+1)*self.cell_w, 30 + (j+1)*self.cell_h,
+                                             outline="#e6eef8")
+
+    def load_courses_into_tree(self):
+        self.tree.delete(*self.tree.get_children())
+        for c in courses:
+            seats = c['seats_total'] - c.get('seats_taken', 0)
+            self.tree.insert("", "end", values=(c['code'], c['title'], c['credits'], c['days'], f"{c['time_start']}-{c['time_end']}", seats, c['prereq'] or "None"))
+
+    def refresh_my_registration(self):
+        self.registrations = load_registrations()
+        uid = self.current_user['student_id']
+        my_codes = [code for (sid, code) in self.registrations if sid == uid]
+        self.my_courses = [next((x for x in courses if x['code'] == code), None) for code in my_codes]
+        self.my_courses = [c for c in self.my_courses if c]
+        self.listbox.delete(0, tk.END)
+        total = 0
+        for c in self.my_courses:
+            self.listbox.insert(tk.END, f"{c['code']} - {c['title']} ({c['credits']}cr)")
+            total += c['credits']
+        self.credit_lbl.config(text=f"Total Credits: {total}/{MAX_CREDITS}")
+        self.load_courses_into_tree()
+
+    def total_credits(self):
+        return sum(c['credits'] for c in self.my_courses)
+
+    def can_register(self, course):
+        # seats
+        if course.get('seats_taken', 0) >= course['seats_total']:
+            messagebox.showwarning("Seats", "No seats available.")
+            return False
+        # already registered
+        if any(c['code'] == course['code'] for c in self.my_courses):
+            messagebox.showinfo("Already", "You're already registered for this course.")
+            return False
+        # prereq
+        prereqs = [p.strip() for p in course['prereq'].split(',') if p.strip()]
+        reg_codes = [c['code'] for c in self.my_courses]
+        for p in prereqs:
+            if p not in reg_codes:
+                messagebox.showwarning("Prereq", f"Prerequisite {p} not satisfied.")
+                return False
+        # time conflict
+        for r in self.my_courses:
+            if times_overlap(course, r):
+                messagebox.showwarning("Time conflict", f"Conflict with {r['code']}.")
+                return False
+        # credits
+        if self.total_credits() + course['credits'] > MAX_CREDITS:
+            messagebox.showwarning("Credit Limit", f"Cannot exceed {MAX_CREDITS} credits.")
+            return False
+        return True
+
+    def register_selected(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        vals = self.tree.item(sel[0])['values']
+        code = vals[0]
+        course = next((c for c in courses if c['code'] == code), None)
+        if not course:
+            return
+        if not self.can_register(course):
+            return
+        append_registration(self.current_user['student_id'], course['code'])
+        course['seats_taken'] = course.get('seats_taken', 0) + 1
+        self.refresh_my_registration()
+        self.update_timetable()
+        messagebox.showinfo("Registered", f"Registered for {course['code']}")
+
+    def drop_selected(self):
+        sel = self.listbox.curselection()
+        if not sel:
+            return
+        idx = sel[0]
+        course = self.my_courses[idx]
+        if not messagebox.askyesno("Confirm", f"Drop {course['code']}?"):
+            return
+        remove_registration(self.current_user['student_id'], course['code'])
+        c = next((x for x in courses if x['code'] == course['code']), None)
+        if c:
+            c['seats_taken'] = max(0, c.get('seats_taken', 0) - 1)
+        self.refresh_my_registration()
+        self.update_timetable()
+        messagebox.showinfo("Dropped", f"Dropped {course['code']}")
+
+    def course_details(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        vals = self.tree.item(sel[0])['values']
+        code = vals[0]
+        c = next((x for x in courses if x['code'] == code), None)
+        if not c:
+            return
+        info = (f"Code: {c['code']}\nTitle: {c['title']}\nDept: {c['dept']}\nCredits: {c['credits']}\n"
+                f"Days: {c['days']}\nTime: {c['time_start']}-{c['time_end']}\nSeats: {c['seats_total'] - c.get('seats_taken',0)}/{c['seats_total']}\nPrereq: {c['prereq'] or 'None'}")
+        messagebox.showinfo("Course Details", info)
+
+    # Timetable helpers
+    def time_to_index(self, t):
+        h, m = map(int, t.split(":")); return (h + m/60) - 8
+    def update_timetable(self):
+        self.draw_grid()
+        for c in self.my_courses:
+            for d in c['days'].split(','):
+                d = d.strip()
+                if d in self.days:
+                    i = self.days.index(d)
+                    sidx = self.time_to_index(c['time_start']); eidx = self.time_to_index(c['time_end'])
+                    y1 = 30 + sidx*self.cell_h; y2 = 30 + eidx*self.cell_h
+                    x1 = 60 + i*self.cell_w; x2 = 60 + (i+1)*self.cell_w
+                    self.canvas.create_rectangle(x1+4, y1+2, x2-4, y2-2, fill="#16a085", outline="")
+                    self.canvas.create_text(x1+8, y1+6, anchor="nw", text=f"{c['code']} ({c['credits']}cr)", fill="white", font=("Helvetica",9,"bold"))
+
+    def show_profile(self):
+        s = self.current_user
+        messagebox.showinfo("Profile", f"Student ID: {s['student_id']}\nName: {s['full_name']}\nUsername: {s['username']}")
+
+    def logout(self):
+        self.current_user = None
+        self.my_courses = []
