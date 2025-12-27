@@ -1,14 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-interface User {
+export type UserRole = 'student' | 'teacher';
+
+export interface User {
   id: string;
   username: string;
   fullName: string;
+  role: UserRole;
 }
 
 interface AuthContextType {
   user: User | null;
-  login: (username: string, fullName: string) => void;
+  login: (username: string, fullName: string, role: UserRole) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -19,19 +22,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // Check local storage for persisted session
     const storedUser = localStorage.getItem('mock_user');
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     }
   }, []);
 
-  const login = (username: string, fullName: string) => {
-    // In a real app, we'd validate password. Here we just create a session.
+  const login = (username: string, fullName: string, role: UserRole = 'student') => {
     const newUser = {
-      id: `S${Math.floor(Date.now() / 1000)}`,
+      id: `${role === 'teacher' ? 'T' : 'S'}${Math.floor(Date.now() / 1000)}`,
       username,
-      fullName
+      fullName,
+      role
     };
     setUser(newUser);
     localStorage.setItem('mock_user', JSON.stringify(newUser));

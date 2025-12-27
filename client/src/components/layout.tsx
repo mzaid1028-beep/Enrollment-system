@@ -4,7 +4,10 @@ import {
   LogOut, 
   GraduationCap, 
   User,
-  BookOpen
+  BookOpen,
+  DollarSign,
+  BarChart3,
+  Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -16,10 +19,11 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
   if (!user) return <>{children}</>;
 
@@ -28,21 +32,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setLocation("/");
   };
 
+  const isStudent = user.role === 'student';
+  const isTeacher = user.role === 'teacher';
+
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Navbar */}
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2">
+          <button onClick={() => setLocation("/dashboard")} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="h-5 w-5" />
             </div>
             <span className="font-display text-lg font-bold tracking-tight">UniPortal</span>
-          </div>
+          </button>
 
           <div className="flex items-center gap-4">
             <div className="hidden text-sm text-muted-foreground md:block">
-              Fall Semester 2025
+              {isStudent && 'Student Portal'}
+              {isTeacher && 'Teacher Portal'}
             </div>
             
             <DropdownMenu>
@@ -59,19 +67,43 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">{user.fullName}</p>
                     <p className="text-xs leading-none text-muted-foreground">
-                      Student ID: {user.id}
+                      {user.role === 'teacher' ? 'Teacher' : 'Student'} • {user.id}
                     </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem disabled>
-                  <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem disabled>
-                  <BookOpen className="mr-2 h-4 w-4" />
-                  <span>Transcript</span>
-                </DropdownMenuItem>
+                {isStudent && (
+                  <>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
+                      <BookOpen className="mr-2 h-4 w-4" />
+                      <span>Courses</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/fees")}>
+                      <DollarSign className="mr-2 h-4 w-4" />
+                      <span>Fees</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/grades")}>
+                      <BarChart3 className="mr-2 h-4 w-4" />
+                      <span>Grades</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/attendance")}>
+                      <Calendar className="mr-2 h-4 w-4" />
+                      <span>Attendance</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {isTeacher && (
+                  <>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
+                      <BookOpen className="mr-2 h-4 w-4" />
+                      <span>My Courses</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")} disabled>
+                      <BarChart3 className="mr-2 h-4 w-4" />
+                      <span>Analytics</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />

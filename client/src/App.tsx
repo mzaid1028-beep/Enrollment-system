@@ -3,16 +3,30 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
+import StudentFees from "@/pages/student-fees";
+import StudentGrades from "@/pages/student-grades";
+import StudentAttendance from "@/pages/student-attendance";
 import NotFound from "@/pages/not-found";
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <AuthPage />;
+  }
+  return <Component />;
+}
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={AuthPage} />
-      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
+      <Route path="/fees" component={() => <ProtectedRoute component={StudentFees} />} />
+      <Route path="/grades" component={() => <ProtectedRoute component={StudentGrades} />} />
+      <Route path="/attendance" component={() => <ProtectedRoute component={StudentAttendance} />} />
       <Route component={NotFound} />
     </Switch>
   );

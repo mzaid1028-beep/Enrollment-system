@@ -10,6 +10,13 @@ interface RegistrationState {
   getTotalCredits: () => number;
 }
 
+interface TeacherState {
+  taughtCourses: string[];
+  addCourse: (courseCode: string) => boolean;
+  removeCourse: (courseCode: string) => void;
+  getTaughtCourses: () => Course[];
+}
+
 export const useRegistrationStore = create<RegistrationState>()(
   persist(
     (set, get) => ({
@@ -37,20 +44,8 @@ export const useRegistrationStore = create<RegistrationState>()(
           return { success: false, message: 'Already registered for this course' };
         }
 
-        // Check prerequisites
-        if (course.prereq && !state.registeredCourseCodes.includes(course.prereq)) {
-          // Simplistic check: assume we must have *already* taken it. 
-          // Since this is a single semester simulation, let's just warn or allow it if it's not in *current* list? 
-          // The python script didn't strictly enforce logic across semesters, just checked if it exists.
-          // Let's enforce it strictly for the demo: "You need to have completed CS101 first" 
-          // (But since we can't complete courses in this demo, let's assume prereqs are met for now or just warn)
-          // For now, let's just check conflicts.
-        }
-
-        // Check Time Conflict
         const currentCourses = state.getRegisteredCourses();
         const hasConflict = currentCourses.some((c) => {
-           // Simple day/time overlap check
            const days1 = c.days.split(',');
            const days2 = course.days.split(',');
            const shareDay = days1.some(d => days2.includes(d));
@@ -73,12 +68,10 @@ export const useRegistrationStore = create<RegistrationState>()(
           return { success: false, message: 'Time conflict with another registered course' };
         }
 
-        // Check Credits
         if (state.getTotalCredits() + course.credits > 18) {
            return { success: false, message: 'Maximum 18 credits allowed' };
         }
         
-        // Check Seats
         if (course.seats_taken >= course.seats_total) {
             return { success: false, message: 'Course is full' };
         }
@@ -98,6 +91,39 @@ export const useRegistrationStore = create<RegistrationState>()(
     }),
     {
       name: 'registration-storage',
+    }
+  )
+);
+
+export const useTeacherStore = create<TeacherState>()(
+  persist(
+    (set, get) => ({
+      taughtCourses: [],
+
+      getTaughtCourses: () => {
+        const codes = get().taughtCourses;
+        return COURSES.filter((c) => codes.includes(c.code));
+      },
+
+      addCourse: (courseCode: string) => {
+        const state = get();
+        if (state.taughtCourses.includes(courseCode)) {
+          return false;
+        }
+        set((state) => ({
+          taughtCourses: [...state.taughtCourses, courseCode],
+        }));
+        return true;
+      },
+
+      removeCourse: (courseCode: string) => {
+        set((state) => ({
+          taughtCourses: state.taughtCourses.filter((c) => c !== courseCode),
+        }));
+      },
+    }),
+    {
+      name: 'teacher-storage',
     }
   )
 );

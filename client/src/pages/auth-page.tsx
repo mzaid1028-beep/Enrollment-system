@@ -8,17 +8,18 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function AuthPage() {
   const { login, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
-  // Login State
+  const [loginRole, setLoginRole] = useState<"student" | "teacher">("student");
   const [loginUser, setLoginUser] = useState("demo");
-  const [loginPass, setLoginPass] = useState("demo"); // Not actually used for validation in this mock
+  const [loginPass, setLoginPass] = useState("demo");
 
-  // Signup State
+  const [signupRole, setSignupRole] = useState<"student" | "teacher">("student");
   const [signupName, setSignupName] = useState("");
   const [signupUser, setSignupUser] = useState("");
   const [signupPass, setSignupPass] = useState("");
@@ -34,13 +35,8 @@ export default function AuthPage() {
       toast({ title: "Error", description: "Please enter username and password", variant: "destructive" });
       return;
     }
-    // Simulate finding a user
-    // In this mock, we just trust the input if it's "demo" or any other non-empty string that matches a "created" user logic
-    // But keeping it simple: just log them in as whatever they typed for now, or the demo user.
-    // The Python script had specific logic, but here we just need to get them IN.
-    
-    const nameToUse = loginUser === "demo" ? "Demo Student" : loginUser; // Fallback name
-    login(loginUser, nameToUse);
+    const nameToUse = loginUser === "demo" ? "Demo Student" : loginUser;
+    login(loginUser, nameToUse, loginRole);
     toast({ title: "Welcome back!", description: "Successfully logged in." });
   };
 
@@ -50,13 +46,12 @@ export default function AuthPage() {
       toast({ title: "Error", description: "All fields are required", variant: "destructive" });
       return;
     }
-    login(signupUser, signupName);
+    login(signupUser, signupName, signupRole);
     toast({ title: "Account Created", description: `Welcome to UniPortal, ${signupName}!` });
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4 relative overflow-hidden">
-      {/* Decorative Background Elements */}
       <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/5 blur-3xl pointer-events-none" />
 
@@ -79,10 +74,24 @@ export default function AuthPage() {
             <Card className="border-none shadow-2xl shadow-black/5">
               <CardHeader>
                 <CardTitle>Welcome back</CardTitle>
-                <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
+                <CardDescription>Enter your credentials to access your portal.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleLogin} className="space-y-4">
+                  <div className="space-y-3">
+                    <Label className="text-base font-semibold">Login as</Label>
+                    <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as "student" | "teacher")}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="student" id="login-student" />
+                        <Label htmlFor="login-student" className="font-normal cursor-pointer">Student</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="teacher" id="login-teacher" />
+                        <Label htmlFor="login-teacher" className="font-normal cursor-pointer">Teacher</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                  
                   <div className="space-y-2">
                     <Label htmlFor="username">Username</Label>
                     <Input 
@@ -90,6 +99,7 @@ export default function AuthPage() {
                       placeholder="e.g. demo" 
                       value={loginUser}
                       onChange={(e) => setLoginUser(e.target.value)}
+                      data-testid="input-username"
                     />
                   </div>
                   <div className="space-y-2">
@@ -100,13 +110,14 @@ export default function AuthPage() {
                       placeholder="••••••" 
                       value={loginPass}
                       onChange={(e) => setLoginPass(e.target.value)}
+                      data-testid="input-password"
                     />
                   </div>
-                  <Button type="submit" className="w-full font-semibold">Sign In</Button>
+                  <Button type="submit" className="w-full font-semibold" data-testid="button-signin">Sign In</Button>
                 </form>
               </CardContent>
               <CardFooter className="flex justify-center border-t p-4 bg-muted/20">
-                <p className="text-xs text-muted-foreground">Demo credentials: demo / demo</p>
+                <p className="text-xs text-muted-foreground">Demo credentials: demo / demo (either role)</p>
               </CardFooter>
             </Card>
           </TabsContent>
@@ -115,10 +126,24 @@ export default function AuthPage() {
             <Card className="border-none shadow-2xl shadow-black/5">
               <CardHeader>
                 <CardTitle>Create an account</CardTitle>
-                <CardDescription>Start your registration process today.</CardDescription>
+                <CardDescription>Start your journey with UniPortal today.</CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="space-y-3">
+                    <Label className="text-base font-semibold">Register as</Label>
+                    <RadioGroup value={signupRole} onValueChange={(v) => setSignupRole(v as "student" | "teacher")}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="student" id="signup-student" />
+                        <Label htmlFor="signup-student" className="font-normal cursor-pointer">Student</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="teacher" id="signup-teacher" />
+                        <Label htmlFor="signup-teacher" className="font-normal cursor-pointer">Teacher</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="fullname">Full Name</Label>
                     <Input 
@@ -126,6 +151,7 @@ export default function AuthPage() {
                       placeholder="John Doe" 
                       value={signupName}
                       onChange={(e) => setSignupName(e.target.value)}
+                      data-testid="input-fullname"
                     />
                   </div>
                   <div className="space-y-2">
@@ -135,6 +161,7 @@ export default function AuthPage() {
                       placeholder="jdoe" 
                       value={signupUser}
                       onChange={(e) => setSignupUser(e.target.value)}
+                      data-testid="input-signup-username"
                     />
                   </div>
                   <div className="space-y-2">
@@ -144,9 +171,10 @@ export default function AuthPage() {
                       type="password" 
                       value={signupPass}
                       onChange={(e) => setSignupPass(e.target.value)}
+                      data-testid="input-signup-password"
                     />
                   </div>
-                  <Button type="submit" className="w-full font-semibold">Create Account</Button>
+                  <Button type="submit" className="w-full font-semibold" data-testid="button-signup">Create Account</Button>
                 </form>
               </CardContent>
             </Card>
