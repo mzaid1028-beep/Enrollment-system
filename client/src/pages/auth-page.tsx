@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { GraduationCap } from "lucide-react";
@@ -53,23 +54,77 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-background to-purple-50 p-4 relative overflow-hidden">
-      <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/5 blur-3xl pointer-events-none" />
+      <motion.div
+        className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/10 blur-3xl pointer-events-none"
+        animate={{
+          y: [0, 30, -30, 0],
+          x: [0, -20, 20, 0],
+        }}
+        transition={{ duration: 8, repeat: Infinity }}
+      />
+      <motion.div
+        className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/10 blur-3xl pointer-events-none"
+        animate={{
+          y: [0, -30, 30, 0],
+          x: [0, 20, -20, 0],
+        }}
+        transition={{ duration: 10, repeat: Infinity, delay: 1 }}
+      />
 
-      <div className="w-full max-w-md relative z-10">
-        <div className="flex flex-col items-center mb-8 text-center">
-          <div className="h-16 w-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-2xl shadow-primary/30">
-            <GraduationCap className="h-8 w-8 text-primary-foreground" />
-          </div>
-          <h1 className="text-4xl font-display font-bold tracking-tight text-foreground">UniPortal</h1>
-          <p className="text-muted-foreground mt-2">Complete University Management System</p>
-        </div>
+      <motion.div className="w-full max-w-md relative z-10">
+        <motion.div
+          className="flex flex-col items-center mb-8 text-center"
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
+          <motion.div
+            className="h-16 w-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-2xl shadow-primary/30"
+            animate={{
+              y: [0, -10, 0],
+              boxShadow: [
+                "0 20px 25px -5px rgba(59, 130, 246, 0.3)",
+                "0 25px 50px -12px rgba(59, 130, 246, 0.4)",
+                "0 20px 25px -5px rgba(59, 130, 246, 0.3)",
+              ],
+            }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            >
+              <GraduationCap className="h-8 w-8 text-primary-foreground" />
+            </motion.div>
+          </motion.div>
+          <motion.h1
+            className="text-4xl font-display font-bold tracking-tight text-foreground"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
+            UniPortal
+          </motion.h1>
+          <motion.p
+            className="text-muted-foreground mt-2"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+          >
+            Complete University Management System
+          </motion.p>
+        </motion.div>
 
-        <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="login">Login</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
-          </TabsList>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 0.6 }}
+        >
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="login">Login</TabsTrigger>
+              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
 
           <TabsContent value="login">
             <Card className="border-none shadow-2xl shadow-black/5 backdrop-blur-sm bg-white/95">
@@ -188,8 +243,9 @@ export default function AuthPage() {
               </CardContent>
             </Card>
           </TabsContent>
-        </Tabs>
-      </div>
+          </Tabs>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }
