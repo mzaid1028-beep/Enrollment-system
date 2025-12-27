@@ -7,7 +7,8 @@ import {
   BookOpen,
   DollarSign,
   BarChart3,
-  Calendar
+  Calendar,
+  Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -19,7 +20,6 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
@@ -34,23 +34,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const isStudent = user.role === 'student';
   const isTeacher = user.role === 'teacher';
+  const isAdmin = user.role === 'admin';
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      {/* Navbar */}
       <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
           <button onClick={() => setLocation("/dashboard")} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-blue-600 text-primary-foreground">
               <GraduationCap className="h-5 w-5" />
             </div>
             <span className="font-display text-lg font-bold tracking-tight">UniPortal</span>
           </button>
 
           <div className="flex items-center gap-4">
-            <div className="hidden text-sm text-muted-foreground md:block">
-              {isStudent && 'Student Portal'}
-              {isTeacher && 'Teacher Portal'}
+            <div className="hidden text-sm text-muted-foreground md:block font-medium">
+              {isStudent && '👤 Student'}
+              {isTeacher && '👨‍🏫 Teacher'}
+              {isAdmin && '⚙️ Administrator'}
             </div>
             
             <DropdownMenu>
@@ -67,11 +68,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">{user.fullName}</p>
                     <p className="text-xs leading-none text-muted-foreground">
-                      {user.role === 'teacher' ? 'Teacher' : 'Student'} • {user.id}
+                      {user.role === 'teacher' ? 'Teacher' : user.role === 'admin' ? 'Administrator' : 'Student'} • {user.id}
                     </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                
                 {isStudent && (
                   <>
                     <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
@@ -80,7 +82,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setLocation("/fees")}>
                       <DollarSign className="mr-2 h-4 w-4" />
-                      <span>Fees</span>
+                      <span>Fees & Payments</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setLocation("/grades")}>
                       <BarChart3 className="mr-2 h-4 w-4" />
@@ -92,6 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     </DropdownMenuItem>
                   </>
                 )}
+
                 {isTeacher && (
                   <>
                     <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
@@ -104,6 +107,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     </DropdownMenuItem>
                   </>
                 )}
+
+                {isAdmin && (
+                  <>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
+                      <Users className="mr-2 h-4 w-4" />
+                      <span>Students</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
+                      <DollarSign className="mr-2 h-4 w-4" />
+                      <span>Fee Management</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/dashboard")}>
+                      <BarChart3 className="mr-2 h-4 w-4" />
+                      <span>Reports</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
@@ -115,10 +136,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="container mx-auto py-8 px-4 sm:px-6">
         {children}
       </main>
     </div>
   );
 }
+
+const Users = BookOpen; // Placeholder

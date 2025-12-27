@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { GraduationCap } from "lucide-react";
@@ -15,19 +15,20 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
-  const [loginRole, setLoginRole] = useState<"student" | "teacher">("student");
+  const [loginRole, setLoginRole] = useState<"student" | "teacher" | "admin">("student");
   const [loginUser, setLoginUser] = useState("demo");
   const [loginPass, setLoginPass] = useState("demo");
 
-  const [signupRole, setSignupRole] = useState<"student" | "teacher">("student");
+  const [signupRole, setSignupRole] = useState<"student" | "teacher" | "admin">("student");
   const [signupName, setSignupName] = useState("");
   const [signupUser, setSignupUser] = useState("");
   const [signupPass, setSignupPass] = useState("");
 
-  if (isAuthenticated) {
-    setLocation("/dashboard");
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated) {
+      setLocation("/dashboard");
+    }
+  }, [isAuthenticated, setLocation]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +36,7 @@ export default function AuthPage() {
       toast({ title: "Error", description: "Please enter username and password", variant: "destructive" });
       return;
     }
-    const nameToUse = loginUser === "demo" ? "Demo Student" : loginUser;
+    const nameToUse = loginUser === "demo" ? "Demo User" : loginUser;
     login(loginUser, nameToUse, loginRole);
     toast({ title: "Welcome back!", description: "Successfully logged in." });
   };
@@ -51,17 +52,17 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-background to-purple-50 p-4 relative overflow-hidden">
       <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-3xl pointer-events-none" />
       <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/5 blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         <div className="flex flex-col items-center mb-8 text-center">
-          <div className="h-16 w-16 bg-primary rounded-2xl flex items-center justify-center mb-4 shadow-xl shadow-primary/20">
+          <div className="h-16 w-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-2xl shadow-primary/30">
             <GraduationCap className="h-8 w-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-display font-bold tracking-tight text-foreground">UniPortal</h1>
-          <p className="text-muted-foreground mt-2">Manage your academic journey with ease.</p>
+          <h1 className="text-4xl font-display font-bold tracking-tight text-foreground">UniPortal</h1>
+          <p className="text-muted-foreground mt-2">Complete University Management System</p>
         </div>
 
         <Tabs defaultValue="login" className="w-full">
@@ -71,7 +72,7 @@ export default function AuthPage() {
           </TabsList>
 
           <TabsContent value="login">
-            <Card className="border-none shadow-2xl shadow-black/5">
+            <Card className="border-none shadow-2xl shadow-black/5 backdrop-blur-sm bg-white/95">
               <CardHeader>
                 <CardTitle>Welcome back</CardTitle>
                 <CardDescription>Enter your credentials to access your portal.</CardDescription>
@@ -80,7 +81,7 @@ export default function AuthPage() {
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-3">
                     <Label className="text-base font-semibold">Login as</Label>
-                    <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as "student" | "teacher")}>
+                    <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as any)}>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="student" id="login-student" />
                         <Label htmlFor="login-student" className="font-normal cursor-pointer">Student</Label>
@@ -88,6 +89,10 @@ export default function AuthPage() {
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="teacher" id="login-teacher" />
                         <Label htmlFor="login-teacher" className="font-normal cursor-pointer">Teacher</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="admin" id="login-admin" />
+                        <Label htmlFor="login-admin" className="font-normal cursor-pointer">Administrator</Label>
                       </div>
                     </RadioGroup>
                   </div>
@@ -117,13 +122,13 @@ export default function AuthPage() {
                 </form>
               </CardContent>
               <CardFooter className="flex justify-center border-t p-4 bg-muted/20">
-                <p className="text-xs text-muted-foreground">Demo credentials: demo / demo (either role)</p>
+                <p className="text-xs text-muted-foreground">Demo credentials: demo / demo (any role)</p>
               </CardFooter>
             </Card>
           </TabsContent>
 
           <TabsContent value="signup">
-            <Card className="border-none shadow-2xl shadow-black/5">
+            <Card className="border-none shadow-2xl shadow-black/5 backdrop-blur-sm bg-white/95">
               <CardHeader>
                 <CardTitle>Create an account</CardTitle>
                 <CardDescription>Start your journey with UniPortal today.</CardDescription>
@@ -132,7 +137,7 @@ export default function AuthPage() {
                 <form onSubmit={handleSignup} className="space-y-4">
                   <div className="space-y-3">
                     <Label className="text-base font-semibold">Register as</Label>
-                    <RadioGroup value={signupRole} onValueChange={(v) => setSignupRole(v as "student" | "teacher")}>
+                    <RadioGroup value={signupRole} onValueChange={(v) => setSignupRole(v as any)}>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="student" id="signup-student" />
                         <Label htmlFor="signup-student" className="font-normal cursor-pointer">Student</Label>
@@ -140,6 +145,10 @@ export default function AuthPage() {
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="teacher" id="signup-teacher" />
                         <Label htmlFor="signup-teacher" className="font-normal cursor-pointer">Teacher</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="admin" id="signup-admin" />
+                        <Label htmlFor="signup-admin" className="font-normal cursor-pointer">Administrator</Label>
                       </div>
                     </RadioGroup>
                   </div>

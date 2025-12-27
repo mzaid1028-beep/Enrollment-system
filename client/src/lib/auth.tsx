@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type UserRole = 'student' | 'teacher';
+export type UserRole = 'student' | 'teacher' | 'admin';
 
 export interface User {
   id: string;
@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = (username: string, fullName: string, role: UserRole = 'student') => {
     const newUser = {
-      id: `${role === 'teacher' ? 'T' : 'S'}${Math.floor(Date.now() / 1000)}`,
+      id: `${role === 'teacher' ? 'T' : role === 'admin' ? 'A' : 'S'}${Math.floor(Date.now() / 1000)}`,
       username,
       fullName,
       role
