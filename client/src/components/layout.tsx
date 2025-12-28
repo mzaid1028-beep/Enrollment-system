@@ -8,7 +8,9 @@ import {
   DollarSign,
   BarChart3,
   Calendar,
-  Settings
+  Settings,
+  FileText,
+  Receipt
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -37,8 +39,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const isAdmin = user.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-md">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 font-sans text-foreground relative overflow-hidden">
+      {/* Futuristic Background Elements */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl -ml-48 -mt-48 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl -mr-48 -mb-48 pointer-events-none" />
+      <div className="absolute top-1/2 right-1/4 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+      
+      <header className="sticky top-0 z-40 w-full border-b border-cyan-500/20 bg-slate-950/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
           <button onClick={() => setLocation("/dashboard")} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-blue-600 text-primary-foreground">
@@ -91,6 +98,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <DropdownMenuItem onClick={() => setLocation("/attendance")}>
                       <Calendar className="mr-2 h-4 w-4" />
                       <span>Attendance</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setLocation("/admit-card")}>
+                      <FileText className="mr-2 h-4 w-4" />
+                      <span>Exam Admit Cards</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/fee-voucher")}>
+                      <Receipt className="mr-2 h-4 w-4" />
+                      <span>Fee Vouchers</span>
                     </DropdownMenuItem>
                   </>
                 )}
