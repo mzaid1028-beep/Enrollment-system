@@ -53,22 +53,33 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-background to-purple-50 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 p-4 relative overflow-hidden">
+      {/* Animated Background Orbs */}
       <motion.div
-        className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/10 blur-3xl pointer-events-none"
+        className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-cyan-500/20 blur-3xl pointer-events-none"
         animate={{
-          y: [0, 30, -30, 0],
-          x: [0, -20, 20, 0],
+          y: [0, 40, -40, 0],
+          x: [0, -30, 30, 0],
+          scale: [1, 1.2, 0.8, 1],
         }}
-        transition={{ duration: 8, repeat: Infinity }}
+        transition={{ duration: 10, repeat: Infinity }}
       />
       <motion.div
-        className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-400/10 blur-3xl pointer-events-none"
+        className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-purple-500/20 blur-3xl pointer-events-none"
         animate={{
-          y: [0, -30, 30, 0],
-          x: [0, 20, -20, 0],
+          y: [0, -40, 40, 0],
+          x: [0, 30, -30, 0],
+          scale: [1, 0.8, 1.2, 1],
         }}
-        transition={{ duration: 10, repeat: Infinity, delay: 1 }}
+        transition={{ duration: 12, repeat: Infinity, delay: 1 }}
+      />
+      <motion.div
+        className="absolute top-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-blue-500/15 blur-3xl pointer-events-none"
+        animate={{
+          y: [0, 50, -50, 0],
+          opacity: [0.5, 0.8, 0.3, 0.5],
+        }}
+        transition={{ duration: 15, repeat: Infinity, delay: 2 }}
       />
 
       <motion.div className="w-full max-w-md relative z-10">

@@ -10,7 +10,10 @@ import {
   Calendar,
   Settings,
   FileText,
-  Receipt
+  Receipt,
+  Clock,
+  Bell,
+  Library
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { 
@@ -107,6 +110,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <DropdownMenuItem onClick={() => setLocation("/fee-voucher")}>
                       <Receipt className="mr-2 h-4 w-4" />
                       <span>Fee Vouchers</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setLocation("/timetable")}>
+                      <Clock className="mr-2 h-4 w-4" />
+                      <span>Class Timetable</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/notifications")}>
+                      <Bell className="mr-2 h-4 w-4" />
+                      <span>Notifications</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setLocation("/resources")}>
+                      <Library className="mr-2 h-4 w-4" />
+                      <span>Course Resources</span>
                     </DropdownMenuItem>
                   </>
                 )}

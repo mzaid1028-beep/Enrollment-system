@@ -11,6 +11,9 @@ import StudentGrades from "@/pages/student-grades";
 import StudentAttendance from "@/pages/student-attendance";
 import AdmitCard from "@/pages/admit-card";
 import FeeVoucher from "@/pages/fee-voucher";
+import StudentTimetable from "@/pages/student-timetable";
+import StudentNotifications from "@/pages/student-notifications";
+import StudentResources from "@/pages/student-resources";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -31,6 +34,9 @@ function Router() {
       <Route path="/attendance" component={() => <ProtectedRoute component={StudentAttendance} />} />
       <Route path="/admit-card" component={() => <ProtectedRoute component={AdmitCard} />} />
       <Route path="/fee-voucher" component={() => <ProtectedRoute component={FeeVoucher} />} />
+      <Route path="/timetable" component={() => <ProtectedRoute component={StudentTimetable} />} />
+      <Route path="/notifications" component={() => <ProtectedRoute component={StudentNotifications} />} />
+      <Route path="/resources" component={() => <ProtectedRoute component={StudentResources} />} />
       <Route component={NotFound} />
     </Switch>
   );
