@@ -13,11 +13,23 @@ import {
 } from "@/components/ui/table";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
+const gradeToGPA = (grade: string): number => {
+  const gradeMap: { [key: string]: number } = {
+    'A+': 4.0, 'A': 4.0, 'A-': 3.7,
+    'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+    'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+    'D+': 1.3, 'D': 1.0, 'D-': 0.7,
+    'F': 0.0
+  };
+  return gradeMap[grade] || 0.0;
+};
+
 export default function StudentGrades() {
   const studentId = 'S001';
   const studentGrades = MOCK_GRADES.filter(g => g.studentId === studentId);
+  
   const gpa = studentGrades.length > 0 
-    ? (studentGrades.reduce((sum, g) => sum + g.score, 0) / studentGrades.length).toFixed(2)
+    ? (studentGrades.reduce((sum, g) => sum + gradeToGPA(g.grade), 0) / studentGrades.length).toFixed(2)
     : '0.00';
 
   const getGradeColor = (grade: string) => {
@@ -68,6 +80,7 @@ export default function StudentGrades() {
             { label: 'Current GPA', value: gpa, unit: 'Out of 4.0', color: 'text-primary' },
             { label: 'Courses Taken', value: studentGrades.length, color: 'text-blue-600' },
             { label: 'Average Score', value: studentGrades.length > 0 ? Math.round(studentGrades.reduce((sum, g) => sum + g.score, 0) / studentGrades.length) : 0, unit: '%', color: 'text-green-600' },
+            { label: 'Performance Status', value: Number(gpa) >= 3.5 ? 'Excellent' : Number(gpa) >= 3.0 ? 'Good' : 'Fair', color: Number(gpa) >= 3.5 ? 'text-green-600' : Number(gpa) >= 3.0 ? 'text-blue-600' : 'text-yellow-600' },
           ].map((stat, idx) => (
             <motion.div key={idx} variants={itemVariants}>
               <Card className="shadow-sm hover:shadow-md transition-shadow overflow-hidden relative">
