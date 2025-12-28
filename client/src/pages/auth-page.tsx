@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,7 @@ export default function AuthPage() {
   const { login, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const usernameRef = useRef<HTMLInputElement>(null);
   
   const [loginRole, setLoginRole] = useState<"student" | "teacher" | "admin">("student");
   const [loginUser, setLoginUser] = useState("demo");
@@ -25,11 +26,28 @@ export default function AuthPage() {
   const [signupUser, setSignupUser] = useState("");
   const [signupPass, setSignupPass] = useState("");
 
+  const [autoLoginCountdown, setAutoLoginCountdown] = useState(0);
+
   useEffect(() => {
     if (isAuthenticated) {
       setLocation("/dashboard");
     }
+    // Auto-focus username field
+    usernameRef.current?.focus();
   }, [isAuthenticated, setLocation]);
+
+  // Auto-login countdown effect
+  useEffect(() => {
+    if (autoLoginCountdown > 0) {
+      const timer = setTimeout(() => setAutoLoginCountdown(autoLoginCountdown - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (autoLoginCountdown === 0 && loginUser === "demo" && loginPass === "demo") {
+      // Auto-login when countdown reaches 0
+      if (autoLoginCountdown === 0 && autoLoginCountdown !== null) {
+        // Do nothing - user cancels auto-login
+      }
+    }
+  }, [autoLoginCountdown, loginUser, loginPass]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +58,35 @@ export default function AuthPage() {
     const nameToUse = loginUser === "demo" ? "Demo User" : loginUser;
     login(loginUser, nameToUse, loginRole);
     toast({ title: "Welcome back!", description: "Successfully logged in." });
+  };
+
+  const quickLogin = (role: "student" | "teacher" | "admin") => {
+    setLoginRole(role);
+    setLoginUser("demo");
+    setLoginPass("demo");
+    setTimeout(() => {
+      const nameToUse = "Demo User";
+      login("demo", nameToUse, role);
+      toast({ title: "Welcome back!", description: `Quick logged in as ${role}` });
+    }, 300);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleLogin(e as any);
+    }
+    if (e.key === "s" && e.ctrlKey) {
+      e.preventDefault();
+      quickLogin("student");
+    }
+    if (e.key === "t" && e.ctrlKey) {
+      e.preventDefault();
+      quickLogin("teacher");
+    }
+    if (e.key === "a" && e.ctrlKey) {
+      e.preventDefault();
+      quickLogin("admin");
+    }
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -144,7 +191,7 @@ export default function AuthPage() {
                 <CardDescription>Enter your credentials to access your portal.</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
+                <form onSubmit={handleLogin} className="space-y-4" onKeyDown={handleKeyDown}>
                   <div className="space-y-3">
                     <Label className="text-base font-semibold">Login as</Label>
                     <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as any)}>
@@ -163,17 +210,19 @@ export default function AuthPage() {
                     </RadioGroup>
                   </div>
                   
-                  <div className="space-y-2">
+                  <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                     <Label htmlFor="username">Username</Label>
                     <Input 
+                      ref={usernameRef}
                       id="username" 
                       placeholder="e.g. demo" 
                       value={loginUser}
                       onChange={(e) => setLoginUser(e.target.value)}
                       data-testid="input-username"
+                      className="border-2 border-transparent hover:border-blue-300 focus:border-blue-500 transition-all"
                     />
-                  </div>
-                  <div className="space-y-2">
+                  </motion.div>
+                  <motion.div className="space-y-2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                     <Label htmlFor="password">Password</Label>
                     <Input 
                       id="password" 
@@ -182,13 +231,54 @@ export default function AuthPage() {
                       value={loginPass}
                       onChange={(e) => setLoginPass(e.target.value)}
                       data-testid="input-password"
+                      className="border-2 border-transparent hover:border-blue-300 focus:border-blue-500 transition-all"
                     />
-                  </div>
-                  <Button type="submit" className="w-full font-semibold" data-testid="button-signin">Sign In</Button>
+                  </motion.div>
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="space-y-3">
+                    <Button type="submit" className="w-full font-semibold" data-testid="button-signin">Sign In</Button>
+                    
+                    <div className="grid grid-cols-3 gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => quickLogin("student")}
+                        className="text-xs border-blue-300 hover:bg-blue-50"
+                        data-testid="button-quick-student"
+                      >
+                        <Zap className="h-3 w-3 mr-1" />
+                        Student
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => quickLogin("teacher")}
+                        className="text-xs border-purple-300 hover:bg-purple-50"
+                        data-testid="button-quick-teacher"
+                      >
+                        <Zap className="h-3 w-3 mr-1" />
+                        Teacher
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => quickLogin("admin")}
+                        className="text-xs border-orange-300 hover:bg-orange-50"
+                        data-testid="button-quick-admin"
+                      >
+                        <Zap className="h-3 w-3 mr-1" />
+                        Admin
+                      </Button>
+                    </div>
+                  </motion.div>
                 </form>
               </CardContent>
-              <CardFooter className="flex justify-center border-t p-4 bg-muted/20">
-                <p className="text-xs text-muted-foreground">Demo credentials: demo / demo (any role)</p>
+              <CardFooter className="flex flex-col gap-2 border-t p-4 bg-muted/20">
+                <p className="text-xs text-muted-foreground text-center">Demo credentials: demo / demo (any role)</p>
+                <p className="text-xs text-cyan-600 font-semibold text-center">⚡ Keyboard Shortcuts:</p>
+                <p className="text-xs text-muted-foreground text-center">Ctrl+S (Student) • Ctrl+T (Teacher) • Ctrl+A (Admin)</p>
               </CardFooter>
             </Card>
           </TabsContent>
