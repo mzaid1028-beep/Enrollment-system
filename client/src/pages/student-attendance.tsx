@@ -75,8 +75,8 @@ export default function StudentAttendance() {
             { label: 'Classes Present', value: studentAttendance.filter(a => a.present).length, color: 'text-green-600' },
             { label: 'Classes Missed', value: studentAttendance.filter(a => !a.present).length, color: 'text-red-600' },
           ].map((stat, idx) => (
-            <motion.div key={idx} variants={itemVariants}>
-              <Card className="shadow-sm hover:shadow-md transition-shadow overflow-hidden relative">
+            <motion.div key={idx} variants={itemVariants} whileHover={{ scale: 1.03, y: -4 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Card className="shadow-sm hover:shadow-xl transition-all overflow-hidden relative cursor-pointer">
                 <motion.div
                   className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl -mr-8 -mt-8"
                   animate={{ scale: [1, 1.1, 1] }}
@@ -99,8 +99,8 @@ export default function StudentAttendance() {
             </motion.div>
           ))}
 
-          <motion.div variants={itemVariants}>
-            <Card className="shadow-sm hover:shadow-md transition-shadow">
+          <motion.div variants={itemVariants} whileHover={{ scale: 1.03, y: -4 }} transition={{ type: "spring", stiffness: 300 }}>
+            <Card className="shadow-sm hover:shadow-xl transition-all cursor-pointer">
               <CardContent className="pt-6">
                 <div className="text-center">
                   <div className="text-sm text-muted-foreground mb-2">Status</div>
@@ -216,7 +216,8 @@ export default function StudentAttendance() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.5 + idx * 0.05 }}
-                        className="hover:bg-muted/50 transition-colors"
+                        whileHover={{ backgroundColor: "var(--color-muted-hover)", x: 4 }}
+                        className="hover:bg-muted/80 transition-all duration-200 cursor-pointer"
                       >
                         <TableCell>{record.date}</TableCell>
                         <TableCell className="font-medium">{record.courseCode}</TableCell>

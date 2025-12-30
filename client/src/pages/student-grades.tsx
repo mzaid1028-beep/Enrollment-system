@@ -82,8 +82,8 @@ export default function StudentGrades() {
             { label: 'Average Score', value: studentGrades.length > 0 ? Math.round(studentGrades.reduce((sum, g) => sum + g.score, 0) / studentGrades.length) : 0, unit: '%', color: 'text-green-600' },
             { label: 'Performance Status', value: Number(gpa) >= 3.5 ? 'Excellent' : Number(gpa) >= 3.0 ? 'Good' : 'Fair', color: Number(gpa) >= 3.5 ? 'text-green-600' : Number(gpa) >= 3.0 ? 'text-blue-600' : 'text-yellow-600' },
           ].map((stat, idx) => (
-            <motion.div key={idx} variants={itemVariants}>
-              <Card className="shadow-sm hover:shadow-md transition-shadow overflow-hidden relative">
+            <motion.div key={idx} variants={itemVariants} whileHover={{ scale: 1.03, y: -4 }} transition={{ type: "spring", stiffness: 300 }}>
+              <Card className="shadow-sm hover:shadow-xl transition-all overflow-hidden relative cursor-pointer">
                 <motion.div
                   className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl -mr-8 -mt-8"
                   animate={{ scale: [1, 1.1, 1] }}

@@ -96,7 +96,9 @@ export default function StudentTimetable() {
                       <motion.div
                         key={idx}
                         variants={classVariants}
-                        className="border-l-4 border-cyan-500 bg-slate-800/50 p-4 rounded-r-lg hover:bg-slate-800 transition-colors"
+                        whileHover={{ scale: 1.02, x: 4, backgroundColor: "rgba(100, 200, 255, 0.2)" }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                        className="border-l-4 border-cyan-500 bg-slate-800/50 p-4 rounded-r-lg hover:bg-slate-800/80 transition-all duration-200 cursor-pointer"
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div>

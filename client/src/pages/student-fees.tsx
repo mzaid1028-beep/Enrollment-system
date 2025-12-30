@@ -80,8 +80,8 @@ export default function StudentFees() {
           initial="hidden"
           animate="visible"
         >
-          <motion.div variants={itemVariants}>
-            <Card className="shadow-sm border-emerald-200 bg-emerald-50/50 overflow-hidden relative hover:shadow-md transition-shadow">
+          <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }} transition={{ type: "spring", stiffness: 300 }}>
+            <Card className="shadow-sm border-emerald-200 bg-emerald-50/50 overflow-hidden relative hover:shadow-lg transition-shadow cursor-pointer">
               <motion.div
                 className="absolute top-0 right-0 w-32 h-32 bg-emerald-100 rounded-full blur-3xl -mr-16 -mt-16 opacity-50"
                 animate={{ scale: [1, 1.2, 1] }}
@@ -104,8 +104,8 @@ export default function StudentFees() {
             </Card>
           </motion.div>
 
-          <motion.div variants={itemVariants}>
-            <Card className="shadow-sm border-green-200 bg-green-50/50 overflow-hidden relative hover:shadow-md transition-shadow">
+          <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }} transition={{ type: "spring", stiffness: 300 }}>
+            <Card className="shadow-sm border-green-200 bg-green-50/50 overflow-hidden relative hover:shadow-lg transition-shadow cursor-pointer">
               <motion.div
                 className="absolute top-0 right-0 w-32 h-32 bg-green-100 rounded-full blur-3xl -mr-16 -mt-16 opacity-50"
                 animate={{ scale: [1, 1.2, 1] }}
@@ -128,8 +128,8 @@ export default function StudentFees() {
             </Card>
           </motion.div>
 
-          <motion.div variants={itemVariants}>
-            <Card className="shadow-sm border-orange-200 bg-orange-50/50 overflow-hidden relative hover:shadow-md transition-shadow">
+          <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }} transition={{ type: "spring", stiffness: 300 }}>
+            <Card className="shadow-sm border-orange-200 bg-orange-50/50 overflow-hidden relative hover:shadow-lg transition-shadow cursor-pointer">
               <motion.div
                 className="absolute top-0 right-0 w-32 h-32 bg-orange-100 rounded-full blur-3xl -mr-16 -mt-16 opacity-50"
                 animate={{ scale: [1, 1.2, 1] }}
@@ -169,8 +169,8 @@ export default function StudentFees() {
                 animate="visible"
               >
                 {mockFees.map((fee) => (
-                  <motion.div key={fee.id} variants={itemVariants}>
-                    <Card className="shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+                  <motion.div key={fee.id} variants={itemVariants} whileHover={{ scale: 1.01, y: -2 }} transition={{ type: "spring", stiffness: 300 }}>
+                    <Card className="shadow-sm hover:shadow-lg transition-all overflow-hidden cursor-pointer">
                       <motion.div className="h-1 bg-gradient-to-r from-primary via-blue-500 to-purple-500" />
                       <CardContent className="pt-6 pb-6">
                         <div className="flex items-start justify-between">
@@ -233,8 +233,8 @@ export default function StudentFees() {
                 {mockFees
                   .filter(f => !paidFees.includes(f.id))
                   .map((fee) => (
-                    <motion.div key={fee.id} variants={itemVariants}>
-                      <Card className="shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+                    <motion.div key={fee.id} variants={itemVariants} whileHover={{ scale: 1.01, y: -2 }} transition={{ type: "spring", stiffness: 300 }}>
+                      <Card className="shadow-sm hover:shadow-lg transition-all overflow-hidden cursor-pointer">
                         <motion.div className="h-1 bg-gradient-to-r from-orange-500 to-red-500" />
                         <CardContent className="pt-6 pb-6">
                           <div className="flex items-start justify-between mb-4">
@@ -268,8 +268,8 @@ export default function StudentFees() {
                 {mockFees
                   .filter(f => paidFees.includes(f.id))
                   .map((fee) => (
-                    <motion.div key={fee.id} variants={itemVariants}>
-                      <Card className="shadow-sm overflow-hidden bg-green-50/30">
+                    <motion.div key={fee.id} variants={itemVariants} whileHover={{ scale: 1.01, y: -2 }} transition={{ type: "spring", stiffness: 300 }}>
+                      <Card className="shadow-sm overflow-hidden bg-green-50/30 cursor-pointer hover:shadow-lg transition-all">
                         <motion.div className="h-1 bg-gradient-to-r from-green-500 to-emerald-500" />
                         <CardContent className="pt-6 pb-6">
                           <div className="flex items-start justify-between">
