@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { lazy, Suspense } from "react";
 
 const StudentDashboard = lazy(() => import("./student-dashboard"));
-const TeacherDashboardView = lazy(() => import("./teacher-dashboard"));
+const TeacherDashboardView = lazy(() => import("./teacher-dashboard-view"));
 const AdminDashboard = lazy(() => import("./admin-dashboard"));
 
 export default function Dashboard() {
