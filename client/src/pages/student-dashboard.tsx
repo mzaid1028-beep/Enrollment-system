@@ -5,12 +5,14 @@ import { CourseCard } from "@/components/course-card";
 import { ScheduleView } from "@/components/schedule-view";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, IdCard, BookOpen, Calendar, CreditCard, GraduationCap, FileText, Bell, Clock, TrendingUp } from "lucide-react";
 import { useRegistrationStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 
 export default function StudentDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [, setLocation] = useLocation();
   const { getTotalCredits, getRegisteredCourses } = useRegistrationStore();
   const totalCredits = getTotalCredits();
   const registeredCount = getRegisteredCourses().length;
@@ -31,6 +33,13 @@ export default function StudentDashboard() {
            </div>
            
            <div className="flex gap-4">
+              <div className="bg-card border rounded-xl p-4 min-w-[140px] shadow-sm hover:shadow-md transition-all cursor-pointer group" onClick={() => setLocation("/id-card")}>
+                 <div className="flex items-center justify-between mb-1">
+                   <div className="text-sm text-muted-foreground font-medium">Digital ID</div>
+                   <IdCard className="h-4 w-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                 </div>
+                 <div className="text-sm font-bold text-primary">View ID Card →</div>
+              </div>
               <div className="bg-card border rounded-xl p-4 min-w-[140px] shadow-sm">
                  <div className="text-sm text-muted-foreground font-medium">Credits</div>
                  <div className={`text-2xl font-bold ${totalCredits > 18 ? 'text-destructive' : 'text-primary'}`}>
