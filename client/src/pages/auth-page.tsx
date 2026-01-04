@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
-import { GraduationCap, Zap } from "lucide-react";
+import { GraduationCap, Zap, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -156,9 +156,9 @@ export default function AuthPage() {
             </motion.div>
           </motion.div>
           <motion.h1
-            className="text-4xl font-display font-bold tracking-tight text-foreground"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            className="text-5xl font-display font-black tracking-tighter text-foreground bg-gradient-to-br from-slate-950 to-slate-700 bg-clip-text text-transparent"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2, duration: 0.6 }}
           >
             UniPortal
@@ -185,27 +185,45 @@ export default function AuthPage() {
             </TabsList>
 
           <TabsContent value="login">
-            <Card className="border-none shadow-2xl shadow-black/5 backdrop-blur-sm bg-white/95">
-              <CardHeader>
-                <CardTitle>Welcome back</CardTitle>
-                <CardDescription>Enter your credentials to access your portal.</CardDescription>
+            <Card className="border-none shadow-[0_20px_50px_rgba(8,_112,_184,_0.07)] backdrop-blur-md bg-white/90 ring-1 ring-slate-200/50">
+              <CardHeader className="space-y-1">
+                <CardTitle className="text-2xl font-bold tracking-tight">Welcome back</CardTitle>
+                <CardDescription className="text-muted-foreground/80">Enter your credentials to access your academic portal.</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4" onKeyDown={handleKeyDown}>
-                  <div className="space-y-3">
-                    <Label className="text-base font-semibold">Login as</Label>
-                    <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as any)}>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="student" id="login-student" />
-                        <Label htmlFor="login-student" className="font-normal cursor-pointer">Student</Label>
+                <form onSubmit={handleLogin} className="space-y-5" onKeyDown={handleKeyDown}>
+                  <div className="space-y-4">
+                    <Label className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Login Identity</Label>
+                    <RadioGroup value={loginRole} onValueChange={(v) => setLoginRole(v as any)} className="grid grid-cols-3 gap-2">
+                      <div className="flex flex-col">
+                        <RadioGroupItem value="student" id="login-student" className="peer sr-only" />
+                        <Label
+                          htmlFor="login-student"
+                          className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-popover p-4 hover:bg-slate-50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
+                        >
+                          <User className="mb-2 h-5 w-5" />
+                          <span className="text-[10px] font-bold uppercase tracking-tight">Student</span>
+                        </Label>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="teacher" id="login-teacher" />
-                        <Label htmlFor="login-teacher" className="font-normal cursor-pointer">Teacher</Label>
+                      <div className="flex flex-col">
+                        <RadioGroupItem value="teacher" id="login-teacher" className="peer sr-only" />
+                        <Label
+                          htmlFor="login-teacher"
+                          className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-popover p-4 hover:bg-slate-50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
+                        >
+                          <GraduationCap className="mb-2 h-5 w-5" />
+                          <span className="text-[10px] font-bold uppercase tracking-tight">Teacher</span>
+                        </Label>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="admin" id="login-admin" />
-                        <Label htmlFor="login-admin" className="font-normal cursor-pointer">Administrator</Label>
+                      <div className="flex flex-col">
+                        <RadioGroupItem value="admin" id="login-admin" className="peer sr-only" />
+                        <Label
+                          htmlFor="login-admin"
+                          className="flex flex-col items-center justify-between rounded-xl border-2 border-muted bg-popover p-4 hover:bg-slate-50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
+                        >
+                          <Zap className="mb-2 h-5 w-5" />
+                          <span className="text-[10px] font-bold uppercase tracking-tight">Admin</span>
+                        </Label>
                       </div>
                     </RadioGroup>
                   </div>
@@ -234,42 +252,53 @@ export default function AuthPage() {
                       className="border-2 border-transparent hover:border-blue-300 focus:border-blue-500 transition-all"
                     />
                   </motion.div>
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="space-y-3">
-                    <Button type="submit" className="w-full font-semibold" data-testid="button-signin">Sign In</Button>
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="space-y-4 pt-2">
+                    <Button type="submit" className="w-full h-12 text-base font-bold shadow-lg shadow-primary/20 bg-gradient-to-r from-primary to-blue-700 hover:opacity-90 transition-all active:scale-[0.98]" data-testid="button-signin">
+                      Sign In to Dashboard
+                    </Button>
                     
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="relative">
+                      <div className="absolute inset-0 flex items-center">
+                        <span className="w-full border-t border-slate-200" />
+                      </div>
+                      <div className="relative flex justify-center text-xs uppercase">
+                        <span className="bg-white/90 px-2 text-muted-foreground font-bold tracking-widest">Instant Access</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => quickLogin("student")}
-                        className="text-xs border-blue-300 hover:bg-blue-50"
+                        className="flex flex-col h-auto py-3 gap-1 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition-all border border-slate-100"
                         data-testid="button-quick-student"
                       >
-                        <Zap className="h-3 w-3 mr-1" />
-                        Student
+                        <User className="h-4 w-4" />
+                        <span className="text-[9px] font-black uppercase">Student</span>
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => quickLogin("teacher")}
-                        className="text-xs border-purple-300 hover:bg-purple-50"
+                        className="flex flex-col h-auto py-3 gap-1 rounded-xl hover:bg-purple-50 hover:text-purple-700 transition-all border border-slate-100"
                         data-testid="button-quick-teacher"
                       >
-                        <Zap className="h-3 w-3 mr-1" />
-                        Teacher
+                        <GraduationCap className="h-4 w-4" />
+                        <span className="text-[9px] font-black uppercase">Teacher</span>
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="sm"
                         onClick={() => quickLogin("admin")}
-                        className="text-xs border-orange-300 hover:bg-orange-50"
+                        className="flex flex-col h-auto py-3 gap-1 rounded-xl hover:bg-orange-50 hover:text-orange-700 transition-all border border-slate-100"
                         data-testid="button-quick-admin"
                       >
-                        <Zap className="h-3 w-3 mr-1" />
-                        Admin
+                        <Zap className="h-4 w-4" />
+                        <span className="text-[9px] font-black uppercase">Admin</span>
                       </Button>
                     </div>
                   </motion.div>
